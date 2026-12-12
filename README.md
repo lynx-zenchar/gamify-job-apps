@@ -2,6 +2,9 @@
 
 A self-hosted, gamified job application tracker featuring XP progression, ranks, achievements, streaks, and application analytics.
 
+<img width="1201" height="817" alt="image" src="https://github.com/user-attachments/assets/50ff304f-e2c2-439a-9666-91199c9355af" />
+
+
 ## Prerequisites
 
 - Docker
