@@ -12,7 +12,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from pydantic import ValidationError, HttpUrl, TypeAdapter
 from sqlalchemy import create_engine
-from domain import Job, Settings, player, key, now, METHODS, STAGES
+from domain import recent_xp, Job, Settings, player, key, now, METHODS, STAGES
 from preview import preview
 
 ROOT = Path(__file__).resolve().parent
@@ -45,11 +45,11 @@ async def local_only(req:Request,call_next):
     res.headers['Referrer-Policy']='no-referrer'
     return res
 
-def today(request):
+def local_time(request):
     try:
-        return datetime.now(ZoneInfo(request.headers.get('x-zone','UTC'))).date()
+        return datetime.now(ZoneInfo(request.headers.get('x-zone','UTC')))
     except (ZoneInfoNotFoundError,ValueError):
-        return datetime.now(timezone.utc).date()
+        return datetime.now(timezone.utc)
 
 @contextmanager
 def session(write=False):
@@ -68,16 +68,19 @@ def read(db):
         'SELECT id,body FROM jobs WHERE owner=? ORDER BY rowid DESC',(OWNER,))}
     return (row.version,Settings.model_validate_json(row.prefs),jobs) if row else (0,Settings(),jobs)
 
-def view(db,day):
+def view(db,local):
+    day = local.date()
+    entries = db.exec_driver_sql('SELECT recorded,delta FROM ledger WHERE owner=?',(OWNER,))
+    earned = recent_xp(entries, day, local.tzinfo)
     version,prefs,jobs = read(db)
-    return dict(version=version,settings=prefs,player=player(jobs.values(),prefs,day),
+    return dict(version=version,settings=prefs,player=player(jobs.values(),prefs,day,earned),
                 jobs=[j.view() for j in jobs.values() if not j.deleted],
                 stages=STAGES, methods=METHODS,today=day)
 
 @app.get('/api/v1/state')
 def state(request:Request):
     with session() as db:
-        return view(db,today(request))
+        return view(db,local_time(request))
 
 @app.post('/api/v1/previews')
 async def extract(payload:dict):
@@ -157,7 +160,8 @@ def imported(content,day):
         validate_day(j,day)
     return prefs,items,ledger
 
-def change(db,data,day):
+def change(db,data,local):
+    day=local.date()
     version,prefs,jobs=read(db)
     token=data['token']
     digest=hashlib.sha256(json.dumps(data,sort_keys=True).encode()).hexdigest()
@@ -165,7 +169,7 @@ def change(db,data,day):
     if previous:
         if previous!=digest:
             raise HTTPException(409,'Request key already used')
-        return view(db,day)
+        return view(db,local)
     if data['version']!=version:
         raise HTTPException(412,'Changed in another tab. Refresh before editing.')
     action=data['action']
@@ -224,13 +228,13 @@ def change(db,data,day):
             db.exec_driver_sql('INSERT INTO ledger VALUES(?,?,?,?,?)',(OWNER,version,j.id,delta,now()))
     db.exec_driver_sql('INSERT OR REPLACE INTO profiles VALUES(?,?,?)',(OWNER,version,prefs.model_dump_json()))
     db.exec_driver_sql('INSERT INTO requests VALUES(?,?,?)',(OWNER,token,digest))
-    return view(db,day)
+    return view(db,local)
 
 @app.post('/api/v1/change')
 def mutate(request:Request,data:dict):
     try:
         with session(True) as db:
-            return change(db,data,today(request))
+            return change(db,data,local_time(request))
     except ValidationError as e:
         raise HTTPException(422,e.errors()[0]['msg'])
     except (KeyError,TypeError,AttributeError,csv.Error):

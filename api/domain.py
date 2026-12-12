@@ -83,15 +83,53 @@ def threshold(level,p=0):
     den = 9702*5**p
     return (num+den//2)//den
 
+RANKS = (
+    (1, 9, 'Warrior'), (10, 18, 'Elite'), (19, 30, 'Master'),
+    (31, 45, 'Grandmaster'), (46, 60, 'Epic'), (61, 75, 'Legend'),
+    (76, 81, 'Mythic'), (82, 87, 'Mythical Honor'),
+    (88, 99, 'Mythical Glory'), (100, 100, 'Mythical Immortal'),
+)
+
+
+def recent_xp(entries, today, zone):
+    """Net XP across 28 complete local dates, including inactive days."""
+    start = today - timedelta(days=28)
+    enough = False
+    net = 0
+    for recorded, delta in entries:
+        instant = datetime.fromisoformat(recorded)
+        if instant.tzinfo is None:
+            instant = instant.replace(tzinfo=timezone.utc)
+        day = instant.astimezone(zone).date()
+        enough |= day <= start
+        if start <= day < today:
+            net += delta
+    return net if enough and net > 0 else None
+
+
+def roadmap(balance, cycle, earned=None):
+    result = []
+    for start, end, name in RANKS:
+        target = threshold(start, cycle)
+        remaining = max(0, target - balance)
+        passed = end < 100 and balance >= threshold(end + 1, cycle)
+        result.append(dict(
+            name=name, start=start, end=end, target=target, remaining=remaining,
+            status='completed' if passed else 'locked' if remaining else 'current',
+            days=(remaining * 28 + earned - 1) // earned if earned and remaining else None,
+            divisions=[dict(label=rank(i), level=i, target=threshold(i, cycle))
+                       for i in range(start, end + 1, 3 if start < 76 else 1)]
+        ))
+    return result
+
+
 def rank(level):
-    for start,end,name in [(1,9,'Warrior'),(10,18,'Elite'),(19,30,'Master'),(31,45,'Grandmaster'),
-                           (46,60,'Epic'),(61,75,'Legend'),(76,81,'Mythic'),(82,87,'Mythical Honor'),
-                           (88,99,'Mythical Glory'),(100,100,'Mythical Immortal')]:
+    for start,end,name in RANKS:
         if start<=level<=end:
             suffix = ['I','II','III','IV','V'][(end-level)//3] if level<76 else f'{(level-76)*100//24} ★'
             return name+' '+suffix
 
-def player(jobs,settings,today):
+def player(jobs,settings,today,earned=None):
     live = [j for j in jobs if not j.deleted]
     net = sum(j.xp() for j in live)
     p, balance = 0, net
@@ -107,5 +145,6 @@ def player(jobs,settings,today):
         d -= timedelta(days=1)
     week = sum(days[today-timedelta(days=i)] for i in range(today.weekday()+1))
     return dict(level=level, rank=rank(level), total=net, cycle=p, current=balance-threshold(level,p),
-                remaining=threshold(min(100,level+1),p)-balance, cap=threshold(100,p),
+                balance=balance, ranks=roadmap(balance,p,earned),
+                remaining=max(0,threshold(min(100,level+1),p)-balance), cap=threshold(100,p),
                 nextCap=threshold(100,p+1), today=days[today],week=week,streak=streak)

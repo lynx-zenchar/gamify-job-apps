@@ -1,3 +1,6 @@
+import {RankRoadmap} from './RankRoadmap'
+import {rankSeal} from './rankSeal'
+export {rankSeal} from './rankSeal'
 import {State,ago,Settings} from './model'
 import {useState} from 'react'
 import {Button} from '@mui/material'
@@ -5,19 +8,15 @@ import {Button} from '@mui/material'
 export function Track({value,max}:{value:number;max:number}){
  return <div className="track"><i style={{width:Math.min(100,value/(max||1)*100)+'%'}}/></div>
 }
-export function rankSeal(rank: string) {
-  // Rank labels end with a Roman division or a star count.
-  const tier = rank.trim().replace(/\s+(?:IV|V|I{1,3}|\d+\s*★)$/, '')
-  return '/Ranks/' + tier.replaceAll(' ', '_') + '.png'
-}
-
-export function Hero({data,open}:{data:State;open:()=>void}){
+export function Hero({data,open,roadmap}:{data:State;open:()=>void;roadmap:()=>void}){
  const {player:p,settings:s}=data
+ const next=p.ranks.find(r=>r.status==="locked")
  return <section className="hero">
  <div className="flex"><button className="portrait" onClick={open}><img alt="My character" src={s.portrait||'/hood.svg'}/><span>{s.portrait?'View character':'+ Add image'}</span></button>
- <div className="crest"><img alt="" src={rankSeal(p.rank)}/></div>
+ <button className="crest" aria-label="View rank progression" onClick={roadmap}><img alt="" src={rankSeal(p.rank)}/></button>
  <div className="grow"><small>LEVEL {p.level} {p.cycle>0&&' · P'+p.cycle}</small><b>{p.rank}</b>
- <Track value={p.remaining?p.current:1} max={p.remaining+p.current}/><small>{p.remaining?p.remaining+' XP to level '+(p.level+1):'MAX'}</small></div></div>
+ <Track value={p.remaining?p.current:1} max={p.remaining+p.current}/><small>{p.remaining?p.remaining+' XP to level '+(p.level+1):'MAX'}</small>
+ <button className="rankLink" onClick={roadmap}>{next?next.remaining.toLocaleString()+' XP to '+next.name:'View all ranks'} ›</button></div></div>
  <div><small>Today</small><b>{p.today} <span>{[0,6].includes(new Date().getDay())?'weekend':'/ '+s.daily}</span></b><Track value={p.today} max={[0,6].includes(new Date().getDay())?1:s.daily}/></div>
  <div><small>This week</small><b>{p.week} <span>/ {s.weekly}</span></b><Track value={p.week} max={s.weekly}/></div>
  <div><small>Current streak</small><b>{p.streak} {p.streak===1?'day':'days'}</b><small>{p.total.toLocaleString()} lifetime XP</small></div>
@@ -63,6 +62,7 @@ export function Report({data,progress,prestige}:{data:State;progress:boolean;pre
  const replies=jobs.filter(j=>j.response)
  const badge=(v:unknown)=>v?'◆ Earned':'◇ Locked'
  return progress?<div className="stack">
+ <RankRoadmap data={data}/>
  {cards({'Best day':Math.max(0,...Object.values(days)),'Cycle target':p.cap.toLocaleString()+' XP','Next prestige':p.nextCap.toLocaleString()+' XP'})}
  {p.level===100&&<button className="primary" onClick={prestige}>Start prestige {p.cycle+1}</button>}
  <section className="panel pad stack"><h2>Submission activity</h2><div className="heat">{Array.from({length:182},(_,i)=>ago(181-i)).map(day=><i key={day} title={day+' · '+(days[day]||0)} style={{opacity:Math.min(1,.13+.2*(days[day]||0))}}/>)}</div><small>Last 26 weeks · Brighter squares mean more submissions</small></section>

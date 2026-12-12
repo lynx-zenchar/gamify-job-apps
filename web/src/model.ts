@@ -4,7 +4,12 @@ export type Job = {
  method:string;history:{stage:string;day:string}[];closed:boolean;stage?:string;xp?:number
 }
 export type Settings={daily:number;weekly:number;light:boolean;sound:boolean;portrait:string;cycles:number}
-export type Player={level:number;rank:string;current:number;remaining:number;total:number;cycle:number;cap:number;nextCap:number;week:number;today:number;streak:number}
+export type Rank = {
+  name:string; start:number; end:number; target:number; remaining:number;
+  status:'locked'|'current'|'completed'; days:number|null;
+  divisions:{label:string;level:number;target:number}[]
+}
+export type Player={balance:number;ranks:Rank[];level:number;rank:string;current:number;remaining:number;total:number;cycle:number;cap:number;nextCap:number;week:number;today:number;streak:number}
 export type State={version:number;today:string;settings:Settings;player:Player;jobs:Job[];methods:Record<string,number>;stages:Record<string,number>}
 export const localDate=(d:Date)=>new Date(+d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)
 export function ago(n:number){const d=new Date();d.setDate(d.getDate()-n);return localDate(d)}

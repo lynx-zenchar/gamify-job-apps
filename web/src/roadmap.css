@@ -1,0 +1,57 @@
+.hero button.crest,.hero .rankLink{background:none;border:0;padding:0}
+.hero .rankLink{color:#ffda87;white-space:normal;font-size:12px;text-align:left;margin-top:3px}
+.hero .rankLink:hover{text-decoration:underline}
+.hero button.crest:hover{filter:drop-shadow(0 0 7px #ffc24299)}
+.roadmap,.rankTable,.rankDetail{min-width:0;padding:22px}
+.panel.roadmap{background:radial-gradient(ellipse at top,#a324151f,transparent 72%),var(--card);border-color:#90652f}
+.mapHead,.rankMeter>div:first-child,.rankPair{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mapHead span{font-size:12px;color:var(--cyan);border:1px solid #b68a4055;border-radius:30px;padding:4px 12px}
+.rankScroll,.tableScroll{overflow-x:auto;scrollbar-color:#9b6534 transparent;scrollbar-width:thin}
+.rankRail{display:grid;position:relative;min-width:1030px;grid-template-columns:repeat(10,1fr);padding:12px 0 6px}
+.rankLine{position:absolute;top:116px;left:5%;right:5%;background:#82746855;height:5px}
+.rankLine i{display:block;height:100%;background:linear-gradient(#fff0a2,#f69f11);box-shadow:0 0 10px #fbbd3b77;transition:width .65s ease}
+button.rankNode{display:grid;position:relative;grid-template-rows:90px 32px 38px 20px 24px;justify-items:center;align-items:center;gap:0;padding:0 2px;border:0;background:none;white-space:normal;color:var(--text)}
+.rankNode:hover,.rankNode:focus-visible{background:#cb932815;outline-offset:-2px}
+.rankNode img{width:74px;height:74px;object-fit:contain;transition:transform .25s;filter:drop-shadow(0 2px 5px #0005)}
+.rankNode:hover img{transform:scale(1.09)}
+.rankNode.locked img{filter:grayscale(1) brightness(.72);opacity:.72}
+.rankNode.current img{height:88px;width:88px;filter:drop-shadow(0 0 9px #ef9d2e99);animation:rankGlow 3s ease-in-out infinite alternate}
+@keyframes rankGlow{to{filter:drop-shadow(0 0 14px #ff862b)}}
+.rankNode i{width:13px;height:13px;transform:rotate(45deg);background:#393231;border:2px solid #867971}
+.rankNode:not(.locked) i{background:#ffc43d;border-color:#fff0ab}
+.rankNode.current i{width:18px;height:18px;box-shadow:0 0 0 4px #8f130d,0 0 18px #ffbe25}
+.rankNode b{font:600 14px/1.2 Georgia,serif}
+.rankNode span,.rankNode small{font-size:12px;color:var(--mut)}
+.rankNode:not(.locked) span,.rankNode.current b,.rankMeter strong,.rankPair b{color:var(--cyan)}
+.rankHint{text-align:center;margin:12px auto 18px}
+.rankMeters{display:grid;grid-template-columns:1fr 1fr;gap:28px;border-top:1px solid var(--line);padding-top:18px}
+.rankMeter .track{height:9px;margin:10px 0}
+.rankMeter i{transition:width .5s ease}
+.rankTable table{border-collapse:collapse;width:100%;font-size:14px}
+.rankTable th,.rankTable td{text-align:right;padding:9px 12px;white-space:nowrap;border-bottom:1px solid var(--line)}
+.rankTable th:first-child{text-align:left}
+.rankTable th button{background:none;border:0;padding:3px 0}
+.rankTable th button:hover{color:var(--blue)}
+.rankTable th small{text-transform:capitalize;font-weight:400}
+.rankTable thead{font-size:12px;color:var(--mut)}
+.rankTable tr.current{background:#d3a04319;color:var(--cyan)}
+.tableScroll{margin:12px 0}
+.rankDetail>img{display:block;margin:0 auto;width:108px}
+.rankDetail h2{text-align:center;font:700 26px Georgia,serif;color:var(--cyan)}
+.rankDetail h3,.rankDetail .rankMeter{margin:20px 0 10px}
+.rankPair{padding:8px 0;border-bottom:1px solid var(--line)}
+.rankPair b{white-space:nowrap}
+.stack:has(>.roadmap){grid-template-columns:minmax(0,1fr)}
+@media(max-width:760px){
+ .rankMeters{grid-template-columns:1fr;gap:16px}
+ .roadmap,.rankTable,.rankDetail{padding:14px}
+ .rankTable th:first-child{position:sticky;left:0;background:var(--card)}
+ .rankTable th button{display:grid;justify-items:start;gap:2px;font-size:12px}
+ .rankTable td,.rankTable th{padding:8px}
+ .hero .rankLink{font-size:11px}
+ .mapHead h2{font-size:17px}
+ .mapHead span{padding:4px 7px}
+}
+@media(prefers-reduced-motion:reduce){.rankNode.current img{animation:none}.rankMeter i,.rankLine i{transition:none}}
+@media(prefers-reduced-motion:no-preference){.promotion{animation:promotion .7s ease-out}}
+@keyframes promotion{50%{box-shadow:0 0 30px #ffc64caa;transform:scale(1.04)}}

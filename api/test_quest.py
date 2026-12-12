@@ -61,3 +61,31 @@ def test_conflict_and_closed_job():
     assert r['stage']=='Unavailable' and not r['xp']
     assert change(j,version).status_code==412
     assert change(dict(j,url=j['url']+'?utm_medium=test'),version+1).status_code==409
+
+
+def test_rank_boundaries():
+    from domain import RANKS, roadmap
+    for p in (0, 1, 3):
+        for index, (start, end, name) in enumerate(RANKS):
+            target = threshold(start, p)
+            rows = roadmap(target, p)
+            assert [r['name'] for r in rows if r['status']=='current'] == [name]
+            assert rows[index]['divisions'][0]['target'] == target
+            if index:
+                assert rows[index-1]['status']=='completed'
+                before = roadmap(target-1, p, 2800)[index]
+                assert (before['status'], before['remaining'], before['days']) == ('locked', 1, 1)
+    assert roadmap(180000,0)[-1]['status']=='current'
+    assert roadmap(0,0)[1]['days'] is None
+
+
+def test_pace():
+    from zoneinfo import ZoneInfo
+    from domain import recent_xp
+    zone=ZoneInfo('America/Chicago')
+    day=date(2026,2,1)
+    ledger=[('2026-01-05T01:00:00+00:00',300),('2026-01-31T18:00:00+00:00',-20),
+            ('2026-02-01T07:00:00+00:00',500)]
+    assert recent_xp(ledger,day,zone)==280
+    assert recent_xp(ledger[1:],day,zone) is None
+    assert recent_xp(ledger+[('2026-01-10T00:00:00+00:00',-280)],day,zone) is None

@@ -53,7 +53,9 @@ function App(){
      if(!options.silent){
        panel(null)
        const delta=next.player.total-current.player.total
-       const award=next.player.level>current.player.level?'◆ Level '+next.player.level+'! ':current.player.today<current.settings.daily&&next.player.today>=settings.daily?'◆ Daily goal! ':''
+       const promoted=next.player.cycle===current.player.cycle && next.player.level>current.player.level &&
+         next.player.ranks.find(r=>r.status==='current')?.name!==current.player.ranks.find(r=>r.status==='current')?.name
+       const award=promoted?'◆ Promoted to '+next.player.rank+'! ':next.player.level>current.player.level?'◆ Level '+next.player.level+'! ':current.player.today<current.settings.daily&&next.player.today>=settings.daily?'◆ Daily goal! ':''
        const j=values.job as Job|undefined
        const edited=j?.id?next.jobs.find(x=>x.id===j.id):next.jobs[0]
        show({text:(action==='import'?label:award+label+(delta?' · '+(delta>0?'+':'')+delta+' XP':'')),undo:options.undo,edit:options.edit?edited:undefined})
@@ -103,7 +105,11 @@ function App(){
  <nav>{pages.map((name,i)=><button className={i===page?'on':''} key={name} onClick={()=>go(i)}>{name}</button>)}</nav>
  <div className="end flex"><button className="bare" aria-label="Switch theme" onClick={()=>change('settings',{settings:{...settings,light:!settings.light}},'Theme updated')}>☀</button>
  <button className="bare" aria-label="Settings" onClick={()=>panel('settings')}>⚙</button></div></div></header>
- <main><h1>{pages[page]}</h1><Hero data={state} open={()=>panel('portrait')}/>
+ <main><h1>{pages[page]}</h1><Hero roadmap={()=>{
+   go(1)
+   requestAnimationFrame(()=>document.getElementById('rank-heading')?.focus({preventScroll:true}))
+   window.scrollTo(0,0)
+ }} data={state} open={()=>panel('portrait')}/>
  {page!==0?<Report data={state} progress={page===1} prestige={()=>{if(confirm('Start a new cycle at '+player.nextCap+' XP? Your lifetime progress stays.'))change('prestige',{},'Prestige unlocked')}}/>:<>
  <form className="quick panel" onSubmit={e=>{e.preventDefault();add(false)}}>
  <span className="gold">↗</span><input type="url" required placeholder="Paste a job link…" aria-label="Job posting URL" value={url} onChange={e=>link(e.target.value)}/>
@@ -124,7 +130,7 @@ function App(){
  <Drawer anchor="right" open={!!pane} onClose={close} slotProps={{paper:{sx:{background:'var(--card)',color:'var(--text)',maxWidth:'100vw'}}}}>
  {pane&&(typeof pane==='string'?<Preferences data={state} portrait={pane==='portrait'} close={close} save={s=>change('settings',{settings:s},'Settings saved')} restore={restore}/>:<Editor initial={pane} key={pane.id||pane.url} state={state} busy={busy} close={close} remove={()=>remove(pane)} save={job=>{change('save',{job},'Changes saved',{undo:pane.id?()=>change('save',{job:pane},'Edit undone'):undefined}).then(s=>{if(s&&!job.id){link('');choose(0);search('')}})}}/>)}
  </Drawer>
- <Snackbar open={!!notice} key={notice?.text} autoHideDuration={8500} onClose={(_,reason)=>{if(reason!=='clickaway')show(undefined)}}><Alert severity={notice?.error?'error':'success'} sx={{background:'#46130f',color:'#fff1d0',border:'1px solid #bd893c'}} action={<>{notice?.edit&&<button onClick={()=>{panel(notice.edit!);show(undefined)}}>Edit</button>}{notice?.undo&&<button onClick={notice.undo}>Undo</button>}<button aria-label="Dismiss" onClick={()=>show(undefined)}>×</button></>}>{notice?.text}</Alert></Snackbar>
+ <Snackbar open={!!notice} key={notice?.text} autoHideDuration={8500} onClose={(_,reason)=>{if(reason!=='clickaway')show(undefined)}}><Alert className={notice?.text.startsWith('◆ Promoted')?'promotion':''} severity={notice?.error?'error':'success'} sx={{background:'#46130f',color:'#fff1d0',border:'1px solid #bd893c'}} action={<>{notice?.edit&&<button onClick={()=>{panel(notice.edit!);show(undefined)}}>Edit</button>}{notice?.undo&&<button onClick={notice.undo}>Undo</button>}<button aria-label="Dismiss" onClick={()=>show(undefined)}>×</button></>}>{notice?.text}</Alert></Snackbar>
  </ThemeProvider>
 }
 createRoot(document.getElementById('root')!).render(<App/>)
