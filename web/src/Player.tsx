@@ -5,11 +5,17 @@ import {Button} from '@mui/material'
 export function Track({value,max}:{value:number;max:number}){
  return <div className="track"><i style={{width:Math.min(100,value/(max||1)*100)+'%'}}/></div>
 }
+export function rankSeal(rank: string) {
+  // Rank labels end with a Roman division or a star count.
+  const tier = rank.trim().replace(/\s+(?:IV|V|I{1,3}|\d+\s*★)$/, '')
+  return '/Ranks/' + tier.replaceAll(' ', '_') + '.png'
+}
+
 export function Hero({data,open}:{data:State;open:()=>void}){
  const {player:p,settings:s}=data
  return <section className="hero">
  <div className="flex"><button className="portrait" onClick={open}><img alt="My character" src={s.portrait||'/hood.svg'}/><span>{s.portrait?'View character':'+ Add image'}</span></button>
- <div className="crest"><img alt="" src="/seal.svg"/></div>
+ <div className="crest"><img alt="" src={rankSeal(p.rank)}/></div>
  <div className="grow"><small>LEVEL {p.level} {p.cycle>0&&' · P'+p.cycle}</small><b>{p.rank}</b>
  <Track value={p.remaining?p.current:1} max={p.remaining+p.current}/><small>{p.remaining?p.remaining+' XP to level '+(p.level+1):'MAX'}</small></div></div>
  <div><small>Today</small><b>{p.today} <span>{[0,6].includes(new Date().getDay())?'weekend':'/ '+s.daily}</span></b><Track value={p.today} max={[0,6].includes(new Date().getDay())?1:s.daily}/></div>
