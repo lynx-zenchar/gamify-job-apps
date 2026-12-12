@@ -25,7 +25,16 @@ config.attributes['engine'] = engine
 command.upgrade(config,'head')
 OWNER = 'local'
 app = FastAPI(title='JobventureQuest')
-app.add_middleware(TrustedHostMiddleware,allowed_hosts=['127.0.0.1','localhost','testserver','[::1]'])
+
+hosts = ['127.0.0.1', 'localhost', 'testserver', '[::1]']
+
+for host in os.getenv('JVQ_ALLOWED_HOSTS', '').split(','):
+    host = host.strip().lower()
+    if host and '*' not in host:
+        hosts.append(host)
+
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=hosts)
+
 
 @app.middleware('http')
 async def local_only(req:Request,call_next):

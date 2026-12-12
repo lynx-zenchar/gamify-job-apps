@@ -1,7 +1,9 @@
 services:
   quest:
     build: .
+    environment:
+      JVQ_ALLOWED_HOSTS: "${JVQ_ALLOWED_HOSTS:-}"
     ports:
-      - "127.0.0.1:8000:8000"
+      - "${JVQ_BIND:-127.0.0.1}:${JVQ_PORT:-8000}:8000"
     volumes:
       - ./data:/data
