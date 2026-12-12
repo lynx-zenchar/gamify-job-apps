@@ -1,51 +1,75 @@
 # JobventureQuest
 
-Local, single-profile application tracker. Paste a link to save a job. Apply opens the original listing. Applied records a cold submission today. Open the role or Update to change dates, method, milestones, availability and notes. Use Settings for goals and CSV/JSON transfers, and select the portrait to upload a character.
+A self-hosted, gamified job application tracker featuring XP progression, ranks, achievements, streaks, and application analytics.
 
-## Run
+## Prerequisites
 
-From the repository root with Docker Desktop running:
+- Docker
+- Docker Compose
 
-```powershell
+## Quick Start
+
+Clone the repository and start the application:
+
+```bash
+git clone https://github.com/lynx-zenchar/gamify-job-apps.git
+cd gamify-job-apps
 docker compose up -d --build
 ```
 
-Open http://127.0.0.1:8000. Stop with `docker compose stop`. Data is kept in the ignored ./data folder. Run only one server against that folder. Keep this local, since there is no account login. Public hosting is outside this build.
+Access the application at **http://localhost:8000**.
 
-## Native Windows option
+No additional configuration is required for local use.
 
-Use Python 3.13 and Node 24. After the first setup, only the last command is required unless dependencies or frontend code change.
+## Environment Configuration
 
-```powershell
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r api/requirements.txt
-npm.cmd --prefix web ci
-npm.cmd --prefix web run build
-.\.venv\Scripts\python.exe -m uvicorn main:app --app-dir api --host 127.0.0.1 --port 8000
+To customize the port or enable access from other devices, create a `.env` file in the project root alongside `compose.yaml`.
+
+```bash
+cp .env.example .env
 ```
 
-For live frontend development use `npm.cmd --prefix web run dev` with the API running. The Vite proxy forwards /api. SQLite migrations run on startup. Override JVQ_DATA to use a separate data directory.
+Edit `.env` with your preferred configuration:
 
-## Tests
-
-```powershell
-.\.venv\Scripts\python.exe -m pytest api -q
-npm.cmd --prefix web test
-npm.cmd --prefix web run build
-npm.cmd --prefix web run e2e
+```dotenv
+JVQ_BIND=0.0.0.0
+JVQ_PORT=8085
+JVQ_ALLOWED_HOSTS=192.168.1.100,myserver,myserver.example.com
 ```
 
-Browser tests use Microsoft Edge on Windows and a temporary database on port 8179.
+| Variable | Default | Description |
+|---|---|---|
+| `JVQ_BIND` | `127.0.0.1` | Network interface to bind to. Use `0.0.0.0` to listen on all interfaces. |
+| `JVQ_PORT` | `8000` | Host port used to access the application. |
+| `JVQ_ALLOWED_HOSTS` | Empty | Comma-separated list of additional permitted IP addresses and hostnames. |
 
-## Data
+Replace the example addresses with your server's actual IP addresses or hostnames. Do not include `http://`, `https://`, or port numbers in `JVQ_ALLOWED_HOSTS`.
 
-- Manual entry works offline. Link checks send the URL to the relevant external site. Company and title guesses are editable. Sites that require JavaScript or a login may supply no metadata. Already applied opens the editor directly. Use Check posting for enrichment there.
-- CSV imports the exported column layout, skipping known IDs. JSON is a complete profile replacement, including removed entries, portrait and ledger. Settings previews counts before import. Restore writes a safety copy inside data. Protect these files as personal information.
-- Job history and the signed XP ledger are stored locally. Record a response date explicitly to include it in response statistics. Editing milestones recalculates rewards.
-- The dashboard-preview.html and row-preview.html files are standalone design artifacts with sample data. Use the server for persistent tracking.
+Apply configuration changes:
 
-## First build vs. roadmap
+```bash
+docker compose up -d --force-recreate
+```
 
-This is the local core. PRD.md and the design documents describe the broader target. The current React UI uses MUI for theme, drawers, buttons and notifications, CSS for the responsive job list, and a typed fetch client. No separate state library. The server uses one versioned profile snapshot, per-job SQLite rows with JSON event histories, a signed ledger and mutation keys. Preview uses urllib3 with pinned public endpoints plus Beautiful Soup. See API_SPEC.md for routes.
+The application will now be accessible at `http://<server-ip>:<JVQ_PORT>`.
 
-Still planned: standalone outreach and follow-up XP, full historical analytics and goal history, evolving rank artwork, advanced grid controls, automated salary/logo extraction, optional local AI, resume management, reminders, social features and authenticated hosting.
+> **Note:** If you encounter an `Invalid host header` error, ensure the IP address or hostname you are accessing is included in `JVQ_ALLOWED_HOSTS`.
+
+> **Security:** Authentication is currently disabled. Only expose the application to trusted networks. Keep your `.env` file out of version control.
+
+## Docker Commands
+
+| Command | Description |
+|---|---|
+| `docker compose up -d` | Start the application |
+| `docker compose stop` | Stop the application |
+| `docker compose restart` | Restart the application |
+| `docker compose up -d --build` | Rebuild after source code changes |
+| `docker compose logs -f` | View live logs |
+| `docker compose ps` | Check container status |
+
+## Data Persistence
+
+Application data is stored locally in `./data/quest.sqlite` and persists across container restarts and rebuilds.
+
+CSV and JSON exports are available through the application's Settings menu.
