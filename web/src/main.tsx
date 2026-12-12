@@ -99,7 +99,7 @@ function App(){
  if(sorted)filtered.sort((a,b)=>(b.applied||'').localeCompare(a.applied||''))
  const close=()=>panel(null)
  return <ThemeProvider theme={createTheme({palette:{mode:settings.light?'light':'dark',primary:{main:'#ac211b'}},typography:{fontFamily:'Segoe UI, sans-serif'}})}>
- <header><div className="wrap"><div className="brand flex"><i>◆</i><div>Jobventure<span>Quest</span></div></div>
+ <header><div className="wrap"><div className="brand flex"><img src="/ClassPortal.png" alt="" width={36} height={36} style={{objectFit:"contain"}} /><div>Jobventure<span>Quest</span></div></div>
  <nav>{pages.map((name,i)=><button className={i===page?'on':''} key={name} onClick={()=>go(i)}>{name}</button>)}</nav>
  <div className="end flex"><button className="bare" aria-label="Switch theme" onClick={()=>change('settings',{settings:{...settings,light:!settings.light}},'Theme updated')}>☀</button>
  <button className="bare" aria-label="Settings" onClick={()=>panel('settings')}>⚙</button></div></div></header>
