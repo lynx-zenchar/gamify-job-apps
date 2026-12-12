@@ -2,7 +2,8 @@
 
 A self-hosted, gamified job application tracker featuring XP progression, ranks, achievements, streaks, and application analytics.
 
-<img width="1201" height="817" alt="image" src="https://github.com/user-attachments/assets/50ff304f-e2c2-439a-9666-91199c9355af" />
+<img width="1194" height="909" alt="image" src="https://github.com/user-attachments/assets/78abf468-218a-4fc7-b712-1a906515609f" />
+
 
 
 ## Prerequisites
