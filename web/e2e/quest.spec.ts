@@ -44,3 +44,16 @@ test('portrait and settings persist',async({page})=>{
  await page.getByText('Save settings').click()
  await expect(page.getByText('Settings saved')).toBeVisible()
 })
+
+test('theme persists without crypto.randomUUID', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(window.crypto, 'randomUUID', {value: undefined}))
+  await page.goto('/')
+  const toggle = page.getByRole('button', { name: 'Switch theme' })
+  await expect(toggle).toBeVisible()
+  const light = await page.locator('body').evaluate(el => el.classList.contains('light'))
+  await toggle.click()
+  await expect(page.getByText('Theme updated')).toBeVisible()
+  await page.reload()
+  await expect(toggle).toBeVisible()
+  expect(await page.locator('body').evaluate(el => el.classList.contains('light'))).toBe(!light)
+})

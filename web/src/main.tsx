@@ -6,6 +6,12 @@ import {Editor} from './Editor'
 import {Hero,Preferences,Report} from './Player'
 import './style.css'
 
+// Remote HTTP origins can use getRandomValues even when randomUUID is unavailable.
+function requestToken(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(16))
+  return Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('')
+}
+
 type Notice={text:string;undo?:()=>void;edit?:Job;error?:boolean}
 type Pane='portrait'|'settings'|Job|null
 const pages=['Applications','Progress','Analytics']
@@ -42,7 +48,7 @@ function App(){
    locked.current=true;wait(true)
    const current=live.current!
    try{
-     const next=await request<State>('change',{action,...values,token:crypto.randomUUID(),version:current.version})
+     const next=await request<State>('change',{action,...values,token:requestToken(),version:current.version})
      accept(next)
      if(!options.silent){
        panel(null)
@@ -83,7 +89,7 @@ function App(){
  async function restore(file:File){
    try{
      const content=await file.text()
-     const r=await request<{count:number;skipped:number;replace:boolean}>('change',{token:crypto.randomUUID(),version:live.current!.version,action:'inspect',file:content})
+     const r=await request<{count:number;skipped:number;replace:boolean}>('change',{token:requestToken(),version:live.current!.version,action:'inspect',file:content})
      if(confirm(r.replace?'Replace your profile with '+r.count+' backup records? A safety copy will be saved locally.':'Add '+r.count+' jobs and skip '+r.skipped+' existing IDs?')){
        await change('import',{file:content,replace:r.replace},'Import complete');choose(0);search('')
      }
