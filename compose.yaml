@@ -7,3 +7,4 @@ services:
       - "${JVQ_BIND:-127.0.0.1}:${JVQ_PORT:-8000}:8000"
     volumes:
       - ./data:/data
+    restart: unless-stopped
