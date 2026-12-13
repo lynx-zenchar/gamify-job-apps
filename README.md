@@ -21,7 +21,7 @@ cd gamify-job-apps
 docker compose up -d --build
 ```
 
-Access the application at **http://localhost:8000**.
+Access the application at **http://localhost:8085**.
 
 No additional configuration is required for local use.
 
